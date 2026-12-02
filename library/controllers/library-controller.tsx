@@ -20,18 +20,19 @@ class LibraryController extends Controller {
 
 		const library = await LibraryService.open();
 		const source = new URI(location.href).searchParams.get("import");
+		let trouble: string | null = null;
 		if (source !== null) {
 			try {
 				const entry = await library.pull(new URI(source));
 				location.replace(entry.link);
 				return;
 			} catch (reason) {
-				window.alert(Error.from(reason).message);
+				trouble = Error.from(reason).message;
 			}
 		}
 		await library.reconcile();
 		const divRoot = body.getElement(HTMLDivElement, "div#root");
-		createRoot(divRoot).render(<StrictMode><LibraryApp library={library} initial={library.list()} /></StrictMode>);
+		createRoot(divRoot).render(<StrictMode><LibraryApp library={library} initial={library.list()} trouble={trouble} /></StrictMode>);
 	}
 
 	async catch(error: Error): Promise<void> {

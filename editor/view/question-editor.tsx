@@ -5,6 +5,7 @@ import { type ChangeEvent, type ReactElement, type RefObject, memo, useLayoutEff
 import { type Answer } from "../../library/models/answer.js";
 import { type Question } from "../../library/models/question.js";
 import { AnswerEditor } from "./answer-editor.js";
+import { type Removal } from "./discard-dialog.js";
 import { InsertRow } from "./insert-row.js";
 import { type Keys } from "./keys.js";
 import { type Viewport } from "./viewport.js";
@@ -18,9 +19,10 @@ export interface QuestionEditorProps {
 	focused: boolean;
 	onChange(question: Question): void;
 	onRemove(question: Question): void;
+	onAsk(subject: string, removal: Removal): void;
 }
 
-export const QuestionEditor = memo(function QuestionEditor({ number, question, keys, viewport, focused, onChange, onRemove }: QuestionEditorProps): ReactElement {
+export const QuestionEditor = memo(function QuestionEditor({ number, question, keys, viewport, focused, onChange, onRemove, onAsk }: QuestionEditorProps): ReactElement {
 	const [, refresh] = useReducer((version: number) => version + 1, 0);
 	const refArticle: RefObject<HTMLElement | null> = useRef(null);
 
@@ -51,9 +53,12 @@ export const QuestionEditor = memo(function QuestionEditor({ number, question, k
 		update();
 	};
 
+	const ask = (answer: Answer): void => {
+		onAsk("answer", () => drop(answer));
+	};
+
 	const discard = (): void => {
-		if (!window.confirm("The question cannot be restored. Are you sure?")) return;
-		onRemove(question);
+		onAsk("question", () => onRemove(question));
 	};
 
 	return (
@@ -64,7 +69,7 @@ export const QuestionEditor = memo(function QuestionEditor({ number, question, k
 				<span className="icon with-padding small-padding">Delete question</span>
 			</button>
 			<div className="answers flex column with-block-gap small-gap">
-				{question.answers.map(answer => <AnswerEditor key={keys.of(answer)} id={`mark-${keys.of(answer)}`} answer={answer} onChange={update} onRemove={drop} />)}
+				{question.answers.map(answer => <AnswerEditor key={keys.of(answer)} id={`mark-${keys.of(answer)}`} answer={answer} onChange={update} onRemove={ask} />)}
 				<InsertRow placeholder="Input the answer" title="Add answer" small={true} focused={focused} onInsert={append} />
 			</div>
 		</article>

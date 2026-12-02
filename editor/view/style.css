@@ -114,3 +114,8 @@ form.insert {
 		--url: url(../../assets/icons/plus.svg);
 	}
 }
+
+dialog#discard footer {
+	inline-size: auto;
+	justify-content: flex-end;
+}

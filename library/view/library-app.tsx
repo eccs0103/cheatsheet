@@ -12,9 +12,10 @@ import { ActionsBar } from "./actions-bar.js";
 export interface LibraryAppProps {
 	library: LibraryService;
 	initial: Summary[];
+	trouble: string | null;
 }
 
-export function LibraryApp({ library, initial }: LibraryAppProps): ReactElement {
+export function LibraryApp({ library, initial, trouble }: LibraryAppProps): ReactElement {
 	const [entries, setEntries] = useState<Summary[]>(initial);
 	const [editing, setEditing] = useState<boolean>(false);
 	const [selection, setSelection] = useState<ReadonlySet<string>>(() => new Set());
@@ -70,6 +71,7 @@ export function LibraryApp({ library, initial }: LibraryAppProps): ReactElement 
 				</a>
 			</header>
 			<main className="with-padding flex column with-block-gap">
+				<p id="import-trouble" className="alert" hidden={trouble === null}>{trouble}</p>
 				<p className="description" hidden={entries.length > 0}>No sheets yet. Add one to get started.</p>
 				<ul id="entries" className="flex column with-block-gap">
 					{entries.map(entry => <EntryRow key={entry.id} entry={entry} marked={selection.has(entry.id)} onMark={mark} />)}

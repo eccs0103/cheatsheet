@@ -6,6 +6,7 @@ import { type Question } from "../../library/models/question.js";
 import { type Sheet } from "../../library/models/sheet.js";
 import { type LibraryService } from "../../library/services/library-service.js";
 import { Completion } from "./completion.js";
+import { DiscardDialog, type Removal } from "./discard-dialog.js";
 import { QuestionEditor } from "./question-editor.js";
 import { InsertRow } from "./insert-row.js";
 import { Keys } from "./keys.js";
@@ -26,7 +27,10 @@ export function EditorApp({ library, id, initial }: EditorAppProps): ReactElemen
 	const [range, setRange] = useState<Range>(Range.empty);
 	const [appended, setAppended] = useState<Question | null>(null);
 	const [complete, setComplete] = useState<boolean>(() => completion.complete);
+	const [subject, setSubject] = useState<string>("question");
 	const [, refresh] = useReducer((version: number) => version + 1, 0);
+	const refDiscard: RefObject<HTMLDialogElement | null> = useRef(null);
+	const refRemoval: RefObject<Removal | null> = useRef(null);
 	const refMain: RefObject<HTMLElement | null> = useRef(null);
 	const refQuestions: RefObject<HTMLDivElement | null> = useRef(null);
 	const refCards: RefObject<HTMLDivElement | null> = useRef(null);
@@ -55,6 +59,22 @@ export function EditorApp({ library, id, initial }: EditorAppProps): ReactElemen
 		setComplete(completion.complete);
 		refresh();
 	}, [sheet, completion]);
+
+	const ask = useCallback((next: string, removal: Removal): void => {
+		const dialogDiscard = refDiscard.current;
+		if (dialogDiscard === null) return;
+		refRemoval.current = removal;
+		setSubject(next);
+		dialogDiscard.returnValue = String.empty;
+		dialogDiscard.showModal();
+	}, []);
+
+	const erase = (): void => {
+		const removal = refRemoval.current;
+		refRemoval.current = null;
+		if (removal === null) return;
+		removal();
+	};
 
 	const store = async (): Promise<void> => {
 		if (id === null) {
@@ -114,7 +134,7 @@ export function EditorApp({ library, id, initial }: EditorAppProps): ReactElemen
 	}, [appended]);
 
 	const { start } = range;
-	const editors = questions.slice(start, range.end).map((question, offset) => <QuestionEditor key={keys.of(question)} number={start + offset + 1} question={question} keys={keys} viewport={viewport} focused={question === appended} onChange={check} onRemove={discard} />);
+	const editors = questions.slice(start, range.end).map((question, offset) => <QuestionEditor key={keys.of(question)} number={start + offset + 1} question={question} keys={keys} viewport={viewport} focused={question === appended} onChange={check} onRemove={discard} onAsk={ask} />);
 
 	return (
 		<>
@@ -140,6 +160,7 @@ export function EditorApp({ library, id, initial }: EditorAppProps): ReactElemen
 			<footer className="layer rounded in-bottom with-padding">
 				<InsertRow placeholder="Input the question" title="Add question" small={false} focused={false} onInsert={append} />
 			</footer>
+			<DiscardDialog ref={refDiscard} subject={subject} onConfirm={erase} />
 		</>
 	);
 }

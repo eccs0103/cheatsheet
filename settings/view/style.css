@@ -5,3 +5,8 @@ header {
 button#reset span.icon {
 	--url: url(../../assets/icons/clock-rotate-left.svg);
 }
+
+dialog#reset-settings footer {
+	inline-size: auto;
+	justify-content: flex-end;
+}

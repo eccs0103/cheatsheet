@@ -24,7 +24,6 @@ export function AnswerEditor({ id, answer, onChange, onRemove }: AnswerEditorPro
 	};
 
 	const remove = (): void => {
-		if (!window.confirm("The answer cannot be restored. Are you sure?")) return;
 		onRemove(answer);
 	};
 
@@ -35,7 +34,7 @@ export function AnswerEditor({ id, answer, onChange, onRemove }: AnswerEditorPro
 				<span className="icon with-padding small-padding">Mark</span>
 			</label>
 			<input type="text" required placeholder="Answer" className="depth rounded with-padding" value={answer.text} onChange={rewrite} />
-			<button type="button" className="remove flex alt-center" title="Delete answer" onClick={remove}>
+			<button type="button" className="remove alert flex alt-center" title="Delete answer" onClick={remove}>
 				<span className="icon with-padding small-padding">Delete answer</span>
 			</button>
 		</div>

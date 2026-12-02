@@ -2,7 +2,7 @@
 
 import "adaptive-extender/web";
 import { Enum } from "adaptive-extender/web";
-import { type ReactElement, useReducer } from "react";
+import { type ReactElement, type RefObject, type SyntheticEvent, useReducer, useRef } from "react";
 import { Scheme } from "../models/settings.js";
 import { type SettingsService } from "../services/settings-service.js";
 import { OptionToggle } from "./option-toggle.js";
@@ -14,6 +14,7 @@ export interface SettingsAppProps {
 
 export function SettingsApp({ settings }: SettingsAppProps): ReactElement {
 	const [, refresh] = useReducer((version: number) => version + 1, 0);
+	const refDialog: RefObject<HTMLDialogElement | null> = useRef(null);
 	const { content } = settings;
 
 	const update = async (): Promise<void> => {
@@ -31,8 +32,15 @@ export function SettingsApp({ settings }: SettingsAppProps): ReactElement {
 		void update();
 	};
 
-	const reset = (): void => {
-		if (!window.confirm("The settings will be reset to their defaults. Are you sure?")) return;
+	const ask = (): void => {
+		const dialogReset = refDialog.current;
+		if (dialogReset === null) return;
+		dialogReset.returnValue = String.empty;
+		dialogReset.showModal();
+	};
+
+	const reset = (event: SyntheticEvent<HTMLDialogElement>): void => {
+		if (event.currentTarget.returnValue !== "reset") return;
 		settings.reset();
 		settings.content.apply();
 		refresh();
@@ -73,7 +81,7 @@ export function SettingsApp({ settings }: SettingsAppProps): ReactElement {
 					<section className="option">
 						<h4 className="title">Reset settings</h4>
 						<span className="definition description">Reverting all configurations to their default states.</span>
-						<button id="reset" type="button" className="value rounded depth alert with-padding flex alt-center with-gap" title="Reset settings" onClick={reset}>
+						<button id="reset" type="button" className="value rounded depth warn with-padding flex alt-center with-gap" title="Reset settings" onClick={ask}>
 							<span className="icon in-line">Reset</span>
 							<span>Reset</span>
 						</button>
@@ -81,6 +89,18 @@ export function SettingsApp({ settings }: SettingsAppProps): ReactElement {
 				</section>
 				<p className="description">Special thanks to <a href="https://e-learning.ysu.am/" target="_blank" rel="noopener">e-learning.ysu.am</a></p>
 			</main>
+			<dialog id="reset-settings" ref={refDialog} className="pop-up layer rounded" closedby="any" aria-labelledby="reset-title" onClose={reset}>
+				<div className="container flex column with-gap with-padding large-padding">
+					<form method="dialog" className="contents">
+						<h3 id="reset-title">Reset settings?</h3>
+						<p className="description">Every setting goes back to its default.</p>
+						<footer className="flex with-gap">
+							<button type="submit" value="cancel" className="depth rounded with-padding" autoFocus>Cancel</button>
+							<button type="submit" value="reset" className="depth rounded warn with-padding">Reset</button>
+						</footer>
+					</form>
+				</div>
+			</dialog>
 		</>
 	);
 }

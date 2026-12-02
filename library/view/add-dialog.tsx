@@ -2,7 +2,7 @@
 
 import "adaptive-extender/web";
 import { URI } from "adaptive-extender/web";
-import { type ChangeEvent, type MouseEvent, type ReactElement, type RefObject, type SubmitEvent, useEffect, useRef, useState } from "react";
+import { type ChangeEvent, type ReactElement, type RefObject, type SubmitEvent, useEffect, useRef, useState } from "react";
 import { type LibraryService } from "../services/library-service.js";
 
 //#region Add dialog
@@ -15,6 +15,7 @@ export interface AddDialogProps {
 
 export function AddDialog({ library, open, onClose, onChange }: AddDialogProps): ReactElement {
 	const [url, setUrl] = useState<string>(String.empty);
+	const [trouble, setTrouble] = useState<string | null>(null);
 	const refDialog: RefObject<HTMLDialogElement | null> = useRef(null);
 
 	useEffect(() => {
@@ -22,26 +23,23 @@ export function AddDialog({ library, open, onClose, onChange }: AddDialogProps):
 		if (dialog === null) return;
 		if (dialog.open === open) return;
 		if (open) {
+			setTrouble(null);
 			dialog.showModal();
 			return;
 		}
 		dialog.close();
 	}, [open]);
 
-	const dismiss = (event: MouseEvent<HTMLDialogElement>): void => {
-		if (event.target !== event.currentTarget) return;
-		onClose();
-	};
-
 	const upload = async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
 		const inputFiles = event.currentTarget;
 		const { files } = inputFiles;
 		if (files === null) return;
+		setTrouble(null);
 		try {
 			await library.add(Array.from(files));
 			onClose();
 		} catch (reason) {
-			window.alert(Error.from(reason).message);
+			setTrouble(Error.from(reason).message);
 		} finally {
 			inputFiles.value = String.empty;
 			onChange();
@@ -50,19 +48,20 @@ export function AddDialog({ library, open, onClose, onChange }: AddDialogProps):
 
 	const pull = async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
 		event.preventDefault();
+		setTrouble(null);
 		try {
 			await library.pull(new URI(url));
 			setUrl(String.empty);
 			onClose();
 		} catch (reason) {
-			window.alert(Error.from(reason).message);
+			setTrouble(Error.from(reason).message);
 		} finally {
 			onChange();
 		}
 	};
 
 	return (
-		<dialog id="add" ref={refDialog} className="layer rounded flex column" onClick={dismiss} onClose={onClose}>
+		<dialog id="add" ref={refDialog} className="layer rounded flex column" closedby="any" onClose={onClose}>
 			<div className="layer with-padding large-padding flex alt-center with-gap">
 				<h3>Add sheet</h3>
 				<button id="close-add" type="button" className="flex alt-center" title="Close (Esc)" onClick={onClose}>
@@ -70,6 +69,7 @@ export function AddDialog({ library, open, onClose, onChange }: AddDialogProps):
 				</button>
 			</div>
 			<div className="flex column with-inline-padding large-padding">
+				<p id="add-trouble" className="alert" aria-live="polite" hidden={trouble === null}>{trouble}</p>
 				<section className="option">
 					<h4 className="title">From device</h4>
 					<span className="definition description">Choose one or more .json sheet files.</span>

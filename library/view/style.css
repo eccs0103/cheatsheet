@@ -207,6 +207,15 @@ button#close-add > span.icon {
 	--url: url(../../assets/icons/xmark.svg);
 }
 
+p#add-trouble {
+	white-space: pre-line;
+}
+
+dialog#delete-sheets footer {
+	inline-size: auto;
+	justify-content: flex-end;
+}
+
 span.icon#device {
 	--url: url(../../assets/icons/laptop.svg);
 }
