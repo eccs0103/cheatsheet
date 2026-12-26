@@ -6,7 +6,6 @@ import { type ReactElement, type RefObject, useRef, useState } from "react";
 import { type Summary } from "../models/summary.js";
 import { type LibraryService } from "../services/library-service.js";
 import { DeleteDialog } from "./delete-dialog.js";
-import { FileDownload } from "./file-download.js";
 
 //#region Actions bar
 export interface ActionsBarProps {
@@ -29,7 +28,7 @@ export function ActionsBar({ library, selected, onAdd, onChange }: ActionsBarPro
 
 	const download = async (): Promise<void> => {
 		try {
-			FileDownload.save(await library.files(selected));
+			for (const file of await library.files(selected)) file.download();
 		} catch (reason) {
 			window.alert(Error.from(reason).message);
 		}
