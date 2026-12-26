@@ -87,7 +87,6 @@ export function SettingsApp({ settings }: SettingsAppProps): ReactElement {
 						</button>
 					</section>
 				</section>
-				<p className="description">Special thanks to <a href="https://e-learning.ysu.am/" target="_blank" rel="noopener">e-learning.ysu.am</a></p>
 			</main>
 			<dialog id="reset-settings" ref={refDialog} className="pop-up layer rounded" closedby="any" aria-labelledby="reset-title" onClose={reset}>
 				<div className="container flex column with-gap with-padding large-padding">
